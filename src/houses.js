@@ -54,6 +54,8 @@ function icicles(g, R, x0, z0, x1, z1, y, dens = 5) { const L = Math.hypot(x1 - 
 
 const SHUT = [[.055, .12, .075], [.30, .035, .03], [.05, .085, .16], [.22, .12, .06], [.08, .14, .11]];
 const WARM = [1, .60, .26];
+const RED = [3.0, .16, .07], GREEN = [.12, 1.10, .22], BLUE = [.24, .72, 3.4], GOLD = [1.35, .70, .15], PINK = [2.4, .30, .95], ICE = [.75, 1.0, 1.4];
+const PALETTES = [[WARM], [WARM], [WARM], [GOLD, RED, GREEN, BLUE], [RED, GREEN, GOLD, BLUE, PINK], [WARM, RED], [RED, GREEN, WARM], [ICE], [GOLD, BLUE, RED, GREEN]];
 
 export function lightString(B, a, b, sag, house, { step = .34, cols = null, s = .055 } = {}) {
   const L = a.distanceTo(b), n = Math.max(2, Math.round(L / step)); const P = t => { const v = a.clone().lerp(b, t); v.y -= sag * 4 * t * (1 - t); return v; };
@@ -99,7 +101,7 @@ export function buildHouse(B, h, idx) {
 
   // --- openings
   const wallM = { front: MT(0, 0, D / 2, 0), back: MT(0, 0, -D / 2, Math.PI), right: MT(W / 2, 0, 0, Math.PI / 2), left: MT(-W / 2, 0, 0, -Math.PI / 2) }, wLen = { front: W, back: W, right: D, left: D };
-  const main = h.side ? 'right' : 'front'; h.windows = [];
+  const main = h.side ? 'right' : 'front'; h.windows = []; h.frames = [];
   const win = (wall, s, y, w, hh, { shutters = true, lit = null, pw = .1 } = {}) => {
     const m = wallM[wall], litv = lit ?? (R() < .74 ? R.range(.55, 1.15) : R() < .5 ? .10 : 0);
     let q = B.g('glass', m); q.col = [R(), litv, idx]; const o = pw - .035; const i0 = q.vert(s - w / 2, y, o, 0, 0, 1, -.5, 0), i1 = q.vert(s + w / 2, y, o, 0, 0, 1, .5, 0), i2 = q.vert(s + w / 2, y + hh, o, 0, 0, 1, .5, 1), i3 = q.vert(s - w / 2, y + hh, o, 0, 0, 1, -.5, 1); q.i.push(i0, i1, i2, i0, i2, i3);
@@ -107,6 +109,7 @@ export function buildHouse(B, h, idx) {
     q.box(s, y - t / 2, zf, w + t * 2, t, dp); q.box(s, y + hh + t / 2, zf, w + t * 2, t, dp); q.box(s - w / 2 - t / 2, y + hh / 2, zf, t, hh, dp); q.box(s + w / 2 + t / 2, y + hh / 2, zf, t, hh, dp); q.box(s, y + hh / 2, pw - .015, .045, hh, .035); q.box(s, y + hh * .62, pw - .015, w, .04, .035);
     q = B.g('planksD', m); q.col = [.9, .82, .72]; q.box(s, y - t - .035, .14, w + .34, .07, .24); pillow(B.g('snow', m), s, y - t, .165, w + .30, .19, .085, { nx: 5, nz: 3, seed: s * 9 + y });
     if (shutters) { q = B.g('paint', m); for (const sd of [-1, 1]) { const cx = s + sd * (w / 2 + t + w * .27); q.col = shut; q.box(cx, y + hh / 2, .035 + .02, w * .5, hh + .08, .045); q.col = shut.map(v => v * .62); q.box(cx, y + hh * .26, .085, w * .40, .07, .02); q.box(cx, y + hh * .76, .085, w * .40, .07, .02); } }
+    h.frames.push([wall, s, y, w, hh]);
     if (litv > .3) { const c = B.world(s, y + hh * .5, .35, m), dir = V3(0, 0, 1).transformDirection(m).transformDirection(B.M); const lo = c.y - h.y < 7; if (lo) h.windows.push([c, dir, litv * w * hh]); }
   };
   const dms = 1.02; const dress = (wall, f, y, door) => { const L = wLen[wall]; const sp = inn ? 2.15 : 2.35, n = Math.floor((L - 1.3) / sp); for (let i = 0; i < n; i++) { const s = (i - (n - 1) / 2) * ((L - 1.2) / n); if (door !== null && Math.abs(s - door) < 1.35) continue; if (R() < .06) continue; win(wall, s, y, inn ? 1.0 : .92, inn ? 1.42 : 1.12, { shutters: (L - 1.2) / n > 1.95 && !hut }); } };
@@ -138,9 +141,27 @@ export function buildHouse(B, h, idx) {
     lightString(B, B.world(-L / 2, y + 1.0, dpt + .06, m), B.world(L / 2, y + 1.0, dpt + .06, m), .0, idx, { step: .30 });
   };
   if (inn) { balc('right', fh); balc('right', fh * 2); } else if (h.floors > 1 && !barn) balc(h.side ? 'right' : 'front', fh * (h.floors - 1));
-  // eave / gable strings
-  if (!h.side) { lightString(B, B.world(-eaveX, eaveY - .02, z1 + .08), B.world(0, ridge - .02, z1 + .08), 0, idx); lightString(B, B.world(0, ridge - .02, z1 + .08), B.world(eaveX, eaveY - .02, z1 + .08), 0, idx); }
-  else lightString(B, B.world(eaveX + .04, eaveY, z0 + .1), B.world(eaveX + .04, eaveY, z1 - .1), 0, idx);
+  // --- Christmas lights: every house has its own taste, and all of it hangs from this house's switch
+  const Q = rng(h.seed * 57 + 3), pal = PALETTES[inn ? 0 : Q() * PALETTES.length | 0], many = pal.length > 1, C = pal.map(c => c.slice()), big = many ? .15 : .095, st = many ? .42 : .30;
+  const run = (a, b, o = {}) => lightString(B, B.world(...a), B.world(...b), 0, idx, { step: st, cols: C, s: big, ...o });
+  const zf = z1 + .08, zb = z0 - .08, ex = eaveX + .05, gable = z => { run([-eaveX, eaveY - .02, z], [0, ridge - .02, z]); run([0, ridge - .02, z], [eaveX, eaveY - .02, z]); };
+  gable(zf); gable(zb); for (const s of [-1, 1]) run([s * ex, eaveY, z0 + .1], [s * ex, eaveY, z1 - .1]);
+  // icicle lights: short uneven drops under the edge that faces the street
+  const drops = (a, b) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = Math.round(L / .24), w = many ? [1, .72, .42] : C[0]; for (let i = 1; i < n; i++) { const t = i / n, k = [2, 4, 3, 5, 2, 3, 5, 3][(i + h.seed) % 8]; for (let j = 1; j <= k; j++) B.bulb(B.world(lerp(a[0], b[0], t), lerp(a[1], b[1], t) - .08 - j * .15, lerp(a[2], b[2], t)), w, idx, .036); } };
+  if (inn || Q() < .62) { if (h.side || inn) drops([ex, eaveY, z0 + .1], [ex, eaveY, z1 - .1]); if (!h.side) { drops([-eaveX, eaveY, zf], [0, ridge, zf]); drops([0, ridge, zf], [eaveX, eaveY, zf]); } }
+  if (inn || Q() < .8) { const y = ridge + rt / n[1] + th * 1.12 + .12; run([0, y, z0 + .4], [0, y, z1 - .4], { step: .40 }); }
+  // strings laid along the lip of the roof snow, so the outline also shows from the hill and the lookout
+  if (inn || Q() < .7) { const x = eaveX + .24 + th * .34, y = eaveY + rt / n[1] + th * .52; for (const s of [-1, 1]) run([s * x, y, z0 + .25], [s * x, y, z1 - .25], { step: st * 1.15 }); }
+  if (!barn) {
+    // lit fir garland round the door
+    const dw = (inn ? 1.7 : 1.05) / 2 + .20, dh = 2.42, gp = [[-dw, .15], [-dw, dh - .25], [-dw * .7, dh], [dw * .7, dh], [dw, dh - .25], [dw, .15]].map(([x, y]) => V3(doorS + x, y, .27)), path = new THREE.CatmullRomCurve3(gp, false, 'catmullrom', .1), fq = B.g('fir', mD), n = 74;
+    for (let i = 0; i <= n; i++) { const p = path.getPointAt(i / n), v = Q.range(.7, 1.3); fq.col = [.09 * v, .16 * v, .075 * v]; fq.add(new THREE.ConeGeometry(.085, .20, 5), TR(p.x, p.y, p.z, Q() * 6.28, Q() * 6.28, Q() * 6.28)); if (i % 2 === 0) B.bulb(B.world(p.x + Q.range(-.05, .05), p.y + Q.range(-.04, .04), p.z + .10, mD), C[(i / 2) % C.length], idx, .040); }
+    // strings round the street-side windows
+    if (inn || Q() < .55) for (const [wall, x, y, w, hh] of h.frames) if (wall === main && y < fh * 2.6) { const X = w / 2 + .10, P = [[-X, -.08], [X, -.08], [X, hh + .12], [-X, hh + .12]], m = wallM[wall]; for (let e = 0; e < 4; e++) { const p = P[e], q = P[(e + 1) % 4], c = Math.round(Math.hypot(q[0] - p[0], q[1] - p[1]) / .19); for (let i = 0; i < c; i++) B.bulb(B.world(x + lerp(p[0], q[0], i / c), y + lerp(p[1], q[1], i / c), .20, m), C[(i + e) % C.length], idx, .036); } }
+  }
+  // a star of lights in the gable
+  if (!h.side && ridge - H > 1.9 && Q() < .5) { const cy = ridge - .62, z = zf + .03, r1 = .52, r2 = .21, P = Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 + Math.PI / 2, r = i % 2 ? r2 : r1; return [Math.cos(a) * r, cy + Math.sin(a) * r]; }); for (let i = 0; i < 10; i++) { const p = P[i], q = P[(i + 1) % 10]; for (let k = 0; k < 4; k++) B.bulb(B.world(lerp(p[0], q[0], k / 4), lerp(p[1], q[1], k / 4), z), [1, .74, .34], idx, .042); } }
+  h.pal = C;
 
   // --- chimney
   const chims = inn ? [-.32, .3] : [R.pick([-1, 1]) * R.range(.12, .28)];

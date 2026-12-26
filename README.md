@@ -2,6 +2,8 @@
 
 A small browser game made with Three.js. You are Santa in a little red 1960s car, driving through a snowy mountain village at night with twelve presents on the roof. Twelve houses are still dark. Stop at each one to light it up before the church bell strikes midnight.
 
+The other houses are already dressed in Christmas lights, and eight groups of carol singers stand around the village. They turn to watch Santa pass, and the children wave. Try the horn.
+
 [![Gameplay preview](docs/gameplay.webp)](https://github.com/aoancea/3d-game-santa-car/raw/main/docs/gameplay.mp4)
 
 ▶ **[Watch the one-minute video with sound](https://github.com/aoancea/3d-game-santa-car/raw/main/docs/gameplay.mp4)**
@@ -54,6 +56,7 @@ To make a release, raise `version` in `package.json` and push a matching tag suc
 - [Three.js](https://threejs.org), MIT license
 - [Electron](https://www.electronjs.org) for the Windows app
 - Textures from [Poly Haven](https://polyhaven.com), CC0
+- Carols, all in the public domain: *O, ce veste minunată* (Romanian traditional), *O, brad frumos* (*O Tannenbaum*, German folk melody), *Clopoței* (*Jingle Bells*, J. L. Pierpont, 1857) and *Noapte de vis* (*Stille Nacht*, F. X. Gruber, 1818). The choir is synthesised by the game, with no recordings.
 - Fonts Alegreya Sans and Grenze Gotisch, SIL Open Font License (texts in `assets/fonts`)
 
 The game's own code is under the Apache License 2.0.

@@ -77,7 +77,7 @@ export function bulbMaterial() {
   return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { ...G, uHouseS: { value: houseLit }, uH: { value: 1080 } },
     vertexShader: `attribute vec4 aB; attribute float aS; varying vec3 vC; uniform float uHouseS[96], uH, uTime; uniform float uFogDen;
       void main(){ int hi = int(aB.w + .5); float on = hi >= 90 ? 1. : smoothstep(1.2, 2., uHouseS[hi]); vec4 mv = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * mv; float d = -mv.z; float px = aS * uH / d; float k = min(px / 3.2, 1.); float tw = .86 + .14 * sin(uTime * 2.1 + position.x * 9. + position.z * 7.);
-        vC = aB.rgb * on * k * k * tw * exp(-d * uFogDen); gl_PointSize = on > .01 ? max(px, 3.2) : 0.; if (on < .01) gl_Position = vec4(2.,2.,2.,1.); }`,
+        vC = aB.rgb * on * k * tw * exp(-d * uFogDen); gl_PointSize = on > .01 ? max(px, 3.2) : 0.; if (on < .01) gl_Position = vec4(2.,2.,2.,1.); }`,
     fragmentShader: `varying vec3 vC; void main(){ float r = length(gl_PointCoord - .5) * 2.; if (r > 1.) discard; float core = smoothstep(.36, .16, r), halo = exp(-r * r * 5.) * .32 * (1. - r); gl_FragColor = vec4(vC * (core * 22. + halo * 9.) , 1.); }` });
 }
 export function glowMaterial() { // soft halo sprites for lamps, instanced quads via points

@@ -52,11 +52,12 @@ export function buildGround(L) {
     RD[k] = Math.min(RD[k], Math.max(-2.2, Math.hypot(x - SQUARE.x, z - SQUARE.z) - 17.5), Math.max(-2.2, Math.hypot(x - VIEW.x, z - VIEW.z) - 11.5));
     const d = RD[k], t = shoreT(x, z);
     if (t > 1) {
-      const deep = smooth(.2, 2.2, d) * smooth(1, 6, t) * smooth(-1, 4, VD[k]);
+      let tread = 1; if (d < 7) for (const c of L.carols) { const q = Math.hypot(x - c.x, z - c.z); if (q < 4) tread = Math.min(tread, .12 + .88 * smooth(1.9, 3.8, q)); } // snow trodden flat where people stand and sing
+      const deep = tread * smooth(.2, 2.2, d) * smooth(1, 6, t) * smooth(-1, 4, VD[k]);
       h += deep * (.16 + .34 * (vnoise(x * .33, z * .33) - .35) + .10 * vnoise(x * 1.1, z * 1.1));
       // ploughed berm, lumpy, broken in places
       const bn = vnoise(x * .16 + 9, z * .16), lump = vnoise(x * .9, z * .9 + 3);
-      h += .52 * Math.exp(-(((d - .95 - .25 * bn) / .5) ** 2)) * smooth(.22, .5, bn) * (.55 + .75 * lump) * smooth(1, 5, t) * smooth(0, 3, VD[k]);
+      h += tread * .52 * Math.exp(-(((d - .95 - .25 * bn) / .5) ** 2)) * smooth(.22, .5, bn) * (.55 + .75 * lump) * smooth(1, 5, t) * smooth(0, 3, VD[k]);
       if (d < 0) h += .02 * (vnoise(x * 1.4, z * 1.4) - .5) - .035 * Math.exp(-(((d + 2.15) / .22) ** 2));
     }
     if (VD[k] < 8) { const v = VD[k], bed = vh[k] - .55 + .3 * vnoise(x * .5, z * .5); h = Math.min(h, lerp(bed, h, smooth(-1.4, 3.4 + 1.6 * vnoise(x * .2, z * .2), v))); }

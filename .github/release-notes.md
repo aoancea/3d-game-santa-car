@@ -1,5 +1,7 @@
 Drive Santa's little red car through a snowy mountain village and light up twelve dark houses before the church bell strikes midnight.
 
+**New in 1.1:** many more Christmas lights on the houses, and groups of carol singers on the streets.
+
 ## Download and play (Windows 10/11)
 
 1. Download the **windows-x64.zip** below.

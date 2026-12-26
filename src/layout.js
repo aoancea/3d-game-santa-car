@@ -168,5 +168,15 @@ export function buildLayout() {
     }
   });
   for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283 + .52; const x = S.x + Math.cos(a) * 15.5, z = S.z + Math.sin(a) * 14.5; if (L.roadDist(x, z).d > .5) L.lamps.push({ x, z, rot: -a, sq: 1 }); }
+
+  // ---- carol singers: one choir by the great tree, one near the start, the rest spread out under the street lamps
+  const boxDist = (h, x, z) => { const c = Math.cos(h.rot), q = Math.sin(h.rot), dx = x - h.x, dz = z - h.z; return Math.hypot(Math.max(0, Math.abs(dx * c - dz * q) - h.w / 2), Math.max(0, Math.abs(dx * q + dz * c) - h.d / 2)); };
+  const spots = []; L.roads.forEach(r => { for (let i = 8; i < r.c.length - 8; i += 2) for (const sd of [1, -1]) {
+    const a = r.c[i - 3], b = r.c[i + 3], tl = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / tl * sd, nz = (b[0] - a[0]) / tl * sd, off = r.w + 2.5, x = r.c[i][0] + nx * off, z = r.c[i][1] + nz * off; const lamp = Math.min(...L.lamps.map(l => Math.hypot(l.x - x, l.z - z)));
+    if (lamp < 3.2 || lamp > 7 || L.roadDist(x, z).d < 2.3 || L.riverDist(x, z) < 5 || shoreT(x, z) < 6 || Math.hypot(x - S.x, z - S.z) < 26 || Math.hypot(x - CHURCH.x, z - CHURCH.z) < 15) continue;
+    if (L.houses.some(h => boxDist(h, x, z) < 3 || Math.hypot(h.stop.x - x, h.stop.z - z) < 8)) continue; spots.push({ x, z, rot: Math.atan2(-nx, -nz) }); } });
+  L.carols = [{ x: S.x + 5.3, z: S.z - 6.2, rot: -.71, big: 1 }]; const near0 = spots.filter(p => p.z > 25 && p.z < 66 && p.x > -48 && p.x < -18).sort((a, b) => b.z - a.z)[0]; if (near0) L.carols.push(near0);
+  while (L.carols.length < 8) { let b = null, bd = 42; for (const p of spots) { const d = Math.min(...L.carols.map(c => Math.hypot(c.x - p.x, c.z - p.z))) - Math.max(0, Math.hypot(p.x + 5, p.z) - 120) * .5; if (d > bd) { bd = d; b = p; } } if (!b) break; L.carols.push(b); }
+  L.carolDist = (x, z) => Math.min(...L.carols.map(c => Math.hypot(c.x - x, c.z - z)));
   return L;
 }

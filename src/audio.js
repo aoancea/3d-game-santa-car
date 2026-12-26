@@ -1,5 +1,6 @@
-// Everything is synthesised: engine, tyres on snow, wind, bells and a slow music box.
+// Everything is synthesised: engine, tyres on snow, wind, bells, a slow music box and the village choirs.
 import { clamp, lerp } from './core.js';
+import { CAROLS, renderCarol } from './carols.js';
 export class Sound {
   constructor() { this.on = false; this.muted = false; }
   start() {
@@ -11,6 +12,17 @@ export class Sound {
     const e = this.e = {}; e.o1 = c.createOscillator(); e.o1.type = 'sawtooth'; e.o2 = c.createOscillator(); e.o2.type = 'square'; e.lfo = c.createOscillator(); e.lfo.type = 'triangle'; const am = G(.6), lg = G(.4); e.lfo.connect(lg); lg.connect(am.gain); e.lp = F('lowpass', 300, 2.2); const bp = F('peaking', 145, 1.4); bp.gain.value = 9; const o1g = G(.34), o2g = G(.18); e.o1.connect(o1g); e.o2.connect(o2g); o1g.connect(am); o2g.connect(am); const en = N(), eg = G(.10); en.connect(eg); eg.connect(am); am.connect(bp); bp.connect(e.lp); e.g = G(0); e.lp.connect(e.g); e.g.connect(out); e.o1.start(); e.o2.start(); e.lfo.start();
     const t = this.t = {}; const n1 = N(); t.f = F('bandpass', 900, .7); t.g = G(0); n1.connect(t.f); t.f.connect(t.g); t.g.connect(out); const n2 = N(); t.f2 = F('highpass', 2600, .5); t.g2 = G(0); n2.connect(t.f2); t.f2.connect(t.g2); t.g2.connect(out); // crunch, slide hiss
     const w = this.w = {}; const n3 = N(); w.f = F('bandpass', 380, .8); w.g = G(.022); n3.connect(w.f); w.f.connect(w.g); w.g.connect(out); this.music = G(.0); this.music.connect(out); this.music.connect(rv); this.music.gain.linearRampToValueAtTime(.34, c.currentTime + 5); this.next = c.currentTime + 1.2; this.note = 0;
+    this.box = G(1); this.music.disconnect(); this.music.connect(this.box); this.box.connect(out); this.box.connect(rv); this.songs = []; this.spots = [];
+    this.ready = (async () => { for (let i = 0; i < CAROLS.length; i++) { const b = await renderCarol(CAROLS[i], i === 2), s = c.createBufferSource(); s.buffer = b; s.loop = true; const t = c.currentTime + .05; s.start(t); this.songs[i] = { s, t }; } })().catch(e => console.warn('choir unavailable', e));
+  }
+  /** seconds into a carol, so that mouths match voices; falls back to the game clock before the sound is running */
+  songTime(i, fallback) { const q = this.on && this.songs[i]; return q ? this.ctx.currentTime - q.t : fallback; }
+  /** where every choir stands as heard from the camera: [{ song, d (metres), pan (-1..1), front (0..1) }] */
+  choirs(list) {
+    if (!this.on) return; const c = this.ctx, T = c.currentTime; let near = 0;
+    list.forEach((g, i) => { const q = this.songs[g.song]; if (!q) return; let s = this.spots[i]; if (!s) { s = this.spots[i] = { g: c.createGain(), f: c.createBiquadFilter(), w: c.createGain(), p: c.createStereoPanner ? c.createStereoPanner() : c.createGain() }; s.g.gain.value = 0; s.f.type = 'lowpass'; s.f.frequency.value = 3000; s.w.gain.value = .5; q.s.connect(s.g); s.g.connect(s.f); s.f.connect(s.p); s.p.connect(this.out); s.f.connect(s.w); s.w.connect(this.rv); }
+      const a = clamp(1 - g.d / 58), v = this.quiet ? 0 : 1.1 * a ** 1.5 / (1 + (g.d / 20) ** 2) * (.8 + .2 * g.front); near = Math.max(near, clamp((46 - g.d) / 24)); s.g.gain.setTargetAtTime(v, T, .12); s.f.frequency.setTargetAtTime(lerp(1500, 7000, a * a) * (.7 + .3 * g.front), T, .15); s.w.gain.setTargetAtTime(lerp(.9, .30, a), T, .2); if (s.p.pan) s.p.pan.setTargetAtTime(clamp(g.pan * .75, -.8, .8), T, .1); });
+    this.box.gain.setTargetAtTime(1 - near, T, .7);
   }
   set(v, throttle, slip, off, dt) {
     if (!this.on) return; const c = this.ctx, T = c.currentTime, k = .06, av = Math.abs(v); const gear = av < 5 ? av / 5 : av < 11 ? .35 + (av - 5) / 6 * .6 : .5 + (av - 11) / 8 * .5; const rpm = this.rpm = lerp(this.rpm || 0, .16 + gear * .75 + Math.max(0, throttle) * .12, 1 - Math.exp(-dt * 6)); const f = 24 + rpm * 78;

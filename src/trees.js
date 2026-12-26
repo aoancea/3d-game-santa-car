@@ -120,6 +120,7 @@ export class Forest {
       if (L.riverDist(px, pz) < 1.5) continue; const s = R.range(.62, 1.28) * (R() < .16 ? .5 : 1); const cr = 12 * s * .2;
       if (L.houses.some(h => { const c = Math.cos(h.rot), q = Math.sin(h.rot), dx = px - h.x, dz = pz - h.z; return Math.hypot(Math.max(0, Math.abs(dx * c - dz * q) - h.w / 2 - 1.4), Math.max(0, Math.abs(dx * q + dz * c) - h.d / 2 - 1.4)) < cr * .8; })) continue;
       if (rd < cr * .55 + .6 || L.lamps.some(l => Math.hypot(l.x - px, l.z - pz) < cr + .6)) continue;
+      if (L.carolDist(px, pz) < cr + 2.4) { R(); R(); R(); continue; }
       add(px, pz, s); this.colliders.push({ x: px, z: pz, r: .28 * s + .1, tree: 1 });
     }
     let step = 8.5; for (let r = 230; r < 1750; r += step) { step = 6.4 + r * .0040; const n = Math.floor(6.283 * r / step); for (let i = 0; i < n; i++) {
