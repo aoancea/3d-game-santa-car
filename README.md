@@ -2,6 +2,10 @@
 
 A small browser game made with Three.js. You are Santa in a little red 1960s car, driving through a snowy mountain village at night with twelve presents on the roof. Twelve houses are still dark. Stop at each one to light it up before the church bell strikes midnight.
 
+[![Gameplay preview](docs/gameplay.webp)](https://github.com/aoancea/3d-game-santa-car/raw/main/docs/gameplay.mp4)
+
+▶ **[Watch the one-minute video with sound](https://github.com/aoancea/3d-game-santa-car/raw/main/docs/gameplay.mp4)**
+
 ![The red car on the village street](docs/screenshot.jpg)
 
 ## Download and play (Windows, nothing to install)
@@ -40,6 +44,8 @@ npm run package:win  # builds the Windows zip in release/
 ```
 
 `node tools/build-car.mjs` regenerates the car model, `assets/car.bin`.
+
+`node tools/media/record.mjs` renders the promo video, widescreen and vertical. It needs Chrome and [ffmpeg](https://ffmpeg.org) (set `FFMPEG` to its path).
 
 To make a release, raise `version` in `package.json` and push a matching tag such as `v1.0.1`. GitHub Actions builds the Windows zip and publishes it.
 
