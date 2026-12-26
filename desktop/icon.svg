@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="n" x2="0" y2="1"><stop stop-color="#0d1c40"/><stop offset="1" stop-color="#2f5590"/></linearGradient></defs>
+<rect width="64" height="64" rx="13" fill="url(#n)"/><circle cx="50" cy="13" r="5" fill="#ffe9b8"/><path d="M0 47q16-6 32-3t32-2v9a13 13 0 0 1-13 13H13A13 13 0 0 1 0 51Z" fill="#e8f0fb"/>
+<rect x="18" y="13" width="12" height="11" fill="#2f8f4e"/><rect x="31" y="10" width="14" height="14" fill="#f4ead2"/><path d="M22.500 13h3v11h-3zM36.500 10h3v14h-3z" fill="#e23b2a"/><path d="M15 24h34v2.500H15z" fill="#cdd6e3"/>
+<path d="M7 47V39q0-4 5-5l4-1 4-6h24l6 7q8 1 8 7v6Z" fill="#d92c22"/><path d="M20 34l3-5h8v5zM33.500 29H42l4 5H33.500z" fill="#ffdf9a"/><circle cx="55" cy="40" r="2.600" fill="#fff2c4"/>
+<circle cx="18" cy="47" r="6" fill="#141a26"/><circle cx="18" cy="47" r="2.600" fill="#dfe6ef"/><circle cx="46" cy="47" r="6" fill="#141a26"/><circle cx="46" cy="47" r="2.600" fill="#dfe6ef"/></svg>

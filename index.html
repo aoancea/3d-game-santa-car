@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Twelve Before Midnight</title>
+<meta name="claude:search" content="A 3D driving game for the browser. You drive a little red car with a roof rack full of presents through a snowy alpine village at night and light up twelve dark houses before the church bell strikes midnight. Realistic moonlit snow, spruce forest, lake, chalets and fairy lights. Christmas, Santa, cosy driving, Three.js.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:"Alegreya Sans";font-weight:400;font-display:swap;src:url(assets/fonts/AlegreyaSans-400.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:500;font-display:swap;src:url(assets/fonts/AlegreyaSans-500.woff2) format("woff2")}
+@font-face{font-family:"Alegreya Sans";font-weight:700;font-display:swap;src:url(assets/fonts/AlegreyaSans-700.woff2) format("woff2")}
+@font-face{font-family:"Grenze Gotisch";font-weight:400 600;font-display:swap;src:url(assets/fonts/GrenzeGotisch-400.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f6ead2;--amber:#ffbe6b;--red:#d8321f;--night:#071022;--title:"Grenze Gotisch","Old English Text MT",Georgia,serif;--pad:max(22px,env(safe-area-inset-left))}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:500 18px/1.45 "Alegreya Sans","Segoe UI",sans-serif;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+.lay{position:fixed;inset:0;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .7s,visibility .7s}
+[data-s=load] #load,[data-s=title] #title,[data-s=play] #hud,[data-s=pause] #pause,[data-s=pause] #hud,[data-s=end] #end{opacity:1;visibility:visible}
+.lay button{pointer-events:auto}
+#load{background:var(--night);display:grid;place-content:center;justify-items:center;gap:18px;text-align:center;padding:24px;transition:opacity 1.2s,visibility 1.2s}
+h1{font:600 clamp(40px,min(9.2vw,15vh),124px)/.86 var(--title);margin:0;letter-spacing:-.005em;text-wrap:balance}
+#load h1{font-size:clamp(40px,6vw,72px)}
+#barwrap{width:min(320px,70vw);height:3px;background:#ffffff1f;border-radius:2px;overflow:hidden}
+#bar{height:100%;background:var(--amber);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+#loadmsg{color:#a9b9d4;max-width:46ch;margin:0}
+#title{background:linear-gradient(78deg,#050c1ce0 0%,#050c1c8c 34%,#050c1c00 62%);display:grid;align-content:end;justify-items:start;gap:20px;padding:0 var(--pad) clamp(28px,7vh,72px) clamp(24px,5.5vw,84px)}
+#title p{margin:0;max-width:39ch;font-size:clamp(18px,1.6vw,22px);line-height:1.4;color:#e4dcc9}
+button{font:700 19px/1 "Alegreya Sans","Segoe UI",sans-serif;color:#fff6e6;background:var(--red);border:0;border-radius:3px;padding:17px 30px 18px;min-height:52px;cursor:pointer;transition:background .15s,transform .1s}
+button:hover{background:#ec432d}button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 16px;font-size:16px;color:#c9d2e2}dt{color:var(--amber);font-weight:700}dd{margin:0}
+#hud{padding:20px var(--pad)}
+#clock{position:absolute;top:16px;left:var(--pad);font:600 60px/1 var(--title);text-shadow:0 1px 14px #020814b0;font-variant-numeric:tabular-nums}
+#clock.late{color:#ff8a5e}
+#gifts{position:absolute;left:calc(var(--pad) + 2px);top:86px;display:flex;gap:6px;filter:drop-shadow(0 1px 5px #020814c0)}
+#gifts i{width:13px;height:13px;border-radius:2px;background:linear-gradient(90deg,transparent 42%,#ffdf9e 42% 58%,transparent 58%),var(--red);transition:.5s}
+#gifts i.on{background:#ffd48f;border-radius:50%;box-shadow:0 0 9px 1px #ffae4a;transform:scale(.62)}
+#nav{position:absolute;top:22px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;text-shadow:0 1px 10px #020814e0;white-space:nowrap;font-size:19px}
+#arrow{width:30px;height:30px;filter:drop-shadow(0 1px 6px #020814c0)}#dist{color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums;min-width:54px}
+#map{position:absolute;right:max(22px,env(safe-area-inset-right));bottom:22px;width:176px;height:176px;border-radius:50%;box-shadow:0 0 0 2px #f6ead238,0 6px 26px #02081480}
+#toast{position:absolute;left:50%;top:88px;transform:translate(-50%,-8px);opacity:0;transition:.35s;font-size:22px;text-shadow:0 1px 12px #020814,0 0 3px #020814;text-align:center;max-width:min(88vw,34ch);text-wrap:balance}#toast.show{opacity:1;transform:translate(-50%,0)}
+#pause,#end{display:grid;place-content:center;justify-items:center;gap:20px;text-align:center;padding:24px;background:#050c1cb8}
+#pause h2,#end h2{font:600 clamp(44px,7vw,84px)/.9 var(--title);margin:0}
+#end{background:linear-gradient(0deg,#050c1cc4,#050c1c00 58%);align-content:end;padding-bottom:10vh}#end p{margin:0;text-wrap:balance;max-width:44ch;font-size:20px}#endb{color:var(--amber)}
+#pause dl{text-align:left;font-size:17px}
+.go{display:flex;gap:10px;flex-wrap:wrap}.go .quit{background:#ffffff1f}.quit[hidden]{display:none}
+.q{display:flex;gap:6px;align-items:center;font-size:16px;color:#c9d2e2;pointer-events:auto}.q button{background:#ffffff17;font-size:16px;padding:12px 16px;min-height:44px}.q button[aria-pressed=true]{background:var(--ink);color:var(--night)}
+.tc{position:absolute;bottom:26px;width:76px;height:76px;padding:0;border-radius:50%;background:#0a1730a0;border:2px solid #f6ead24d;display:none;touch-action:none}.tc.dn{background:#d8321fc0}.tc svg{width:30px;height:30px}
+@media(pointer:coarse){.tc{display:grid;place-items:center}#map{bottom:auto;top:20px;width:112px;height:112px}#title dl{display:none}#toast{top:150px}}
+#tl{left:20px}#tr{left:108px}#tb{right:108px}#tg{right:20px;width:84px;height:84px}
+@media(max-width:640px){#clock{font-size:46px}#gifts{top:68px;gap:4px}#gifts i{width:10px;height:10px}#nav{top:auto;bottom:128px;font-size:17px}#title{background:linear-gradient(0deg,#050c1cf0 20%,#050c1c20 80%)}}
+@media(pointer:coarse) and (max-height:500px){#toast{top:58px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){.lay,#toast,button{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+</head>
+<body data-s="load">
+<canvas id="view" aria-label="Game view" tabindex="-1"></canvas>
+<section id="load" class="lay"><h1>Twelve Before Midnight</h1><div id="barwrap"><div id="bar"></div></div><p id="loadmsg">Fetching the snow</p></section>
+<section id="title" class="lay"><h1>Twelve<br>Before<br>Midnight</h1><p>Twelve houses in the village are still dark, and the presents are on your roof. Drive to each one and light it up before the church bell strikes.</p><div class="go"><button id="start">Start driving</button><button class="quit" hidden>Quit game</button></div>
+<dl><dt>W A S D or arrows</dt><dd>drive and steer</dd><dt>Space</dt><dd>handbrake, for sliding round corners</dd><dt>C</dt><dd>change camera, drag to look around</dd><dt>F</dt><dd>full screen on or off</dd></dl></section>
+<section id="hud" class="lay"><div id="clock">23:40</div><div id="gifts" role="img"></div><div id="nav" hidden><svg id="arrow" viewBox="0 0 30 30"><path d="M15 2 25 26 15 20.5 5 26Z" fill="#ffbe6b"/></svg><span id="dist"></span><span id="who"></span></div><canvas id="map" aria-hidden="true"></canvas><div id="toast" role="status"></div>
+<button class="tc" id="tl" aria-label="Steer left"><svg viewBox="0 0 24 24"><path d="M16 4 7 12l9 8" fill="none" stroke="#f6ead2" stroke-width="2.6"/></svg></button><button class="tc" id="tr" aria-label="Steer right"><svg viewBox="0 0 24 24"><path d="m8 4 9 8-9 8" fill="none" stroke="#f6ead2" stroke-width="2.6"/></svg></button><button class="tc" id="tb" aria-label="Brake"><svg viewBox="0 0 24 24"><path d="m4 8 8 9 8-9" fill="none" stroke="#f6ead2" stroke-width="2.6"/></svg></button><button class="tc" id="tg" aria-label="Accelerate"><svg viewBox="0 0 24 24"><path d="m4 16 8-9 8 9" fill="none" stroke="#f6ead2" stroke-width="2.6"/></svg></button></section>
+<section id="pause" class="lay"><h2>Paused</h2><button id="resume">Back to driving</button><dl><dt>W A S D or arrows</dt><dd>drive and steer</dd><dt>Space</dt><dd>handbrake</dd><dt>C / B</dt><dd>change camera / look back</dd><dt>H / M</dt><dd>horn / sound on or off</dd><dt>R</dt><dd>put the car back on the road</dd><dt>F / Esc</dt><dd>full screen on or off / pause menu</dd></dl><div class="q"><span>Detail</span><button data-q="low">Low</button><button data-q="medium">Medium</button><button data-q="high">High</button></div><div class="q"><button id="fs">Full screen</button><button class="quit" hidden>Quit game</button></div></section>
+<section id="end" class="lay" hidden><h2 id="endh"></h2><p id="endp"></p><p id="endb"></p><button id="again">Drive again</button></section>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

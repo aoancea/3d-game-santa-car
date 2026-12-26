@@ -1,0 +1,53 @@
+# Twelve Before Midnight
+
+A small browser game made with Three.js. You are Santa in a little red 1960s car, driving through a snowy mountain village at night with twelve presents on the roof. Twelve houses are still dark. Stop at each one to light it up before the church bell strikes midnight.
+
+![The red car on the village street](docs/screenshot.jpg)
+
+## Download and play (Windows, nothing to install)
+
+1. Download **`TwelveBeforeMidnight-v…-windows-x64.zip`** from the [latest release](https://github.com/aoancea/3d-game-santa-car/releases/latest).
+2. Right-click the zip and choose **Extract All**.
+3. Open the extracted `TwelveBeforeMidnight` folder and double-click **`TwelveBeforeMidnight.exe`**.
+
+The game isn't code-signed, so Windows may show *"Windows protected your PC"*. Click **More info → Run anyway**.
+It opens in full screen. `F`, `F11` or `Alt+Enter` turns that off and on, and the game remembers your choice.
+
+On any other system, download `Twelve-Before-Midnight.html` from the same page and open it in a browser. It is one self-contained file and works offline.
+
+## Controls
+
+| Key | Action |
+|---|---|
+| WASD or arrows | drive and steer |
+| Space | handbrake |
+| C / B | change camera / look back |
+| Drag | look around |
+| H / M | horn / sound on or off |
+| R | put the car back on the road |
+| F, F11 or Alt+Enter | full screen on or off |
+| Esc or P | pause menu |
+
+A dedicated graphics card is recommended. If it runs slowly, pause and lower the detail level.
+
+## Develop
+
+```
+npm install
+npm run dev          # http://localhost:5173
+npm run build        # writes dist/
+npm run package:win  # builds the Windows zip in release/
+```
+
+`node tools/build-car.mjs` regenerates the car model, `assets/car.bin`.
+
+To make a release, raise `version` in `package.json` and push a matching tag such as `v1.0.1`. GitHub Actions builds the Windows zip and publishes it.
+
+## Credits
+
+- [Three.js](https://threejs.org), MIT license
+- [Electron](https://www.electronjs.org) for the Windows app
+- Textures from [Poly Haven](https://polyhaven.com), CC0
+- Fonts Alegreya Sans and Grenze Gotisch, SIL Open Font License (texts in `assets/fonts`)
+
+The game's own code is under the Apache License 2.0.
