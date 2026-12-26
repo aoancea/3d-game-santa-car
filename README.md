@@ -1,6 +1,12 @@
 # Twelve Before Midnight
 
-A small browser game made with Three.js. You are Santa in a little red 1960s car, driving through a snowy mountain village at night with twelve presents on the roof. Twelve houses are still dark. Stop at each one to light it up before the church bell strikes midnight.
+A small browser game made with Three.js. You are Santa in a snowy mountain village at night, with twelve presents to deliver. Twelve houses are still dark. Visit each one to light it up before the church bell strikes midnight.
+
+Choose how to travel in the menu, or press `V` at any moment to switch:
+
+- **Car:** a little red 1960s car with the presents on the roof.
+- **On foot:** Santa with his sack and a lantern. He walks, runs and jumps, and can cut through the gardens.
+- **Sleigh:** four reindeer, with Rudolf and his red nose in front. It flies over the roofs, and the presents drop down the chimneys.
 
 The other houses are already dressed in Christmas lights, and eight groups of carol singers stand around the village. They turn to watch Santa pass, and the children wave. Try the horn.
 
@@ -25,12 +31,14 @@ On any other system, download `Twelve-Before-Midnight.html` from the same page a
 
 | Key | Action |
 |---|---|
-| WASD or arrows | drive and steer |
-| Space | handbrake |
+| WASD or arrows | drive, walk or fly |
+| V, or 1 / 2 / 3 | switch between car, on foot and sleigh |
+| Space | handbrake in the car, jump on foot, go up in the sleigh |
+| Q | come down in the sleigh |
 | C / B | change camera / look back |
 | Drag | look around |
-| H / M | horn / sound on or off |
-| R | put the car back on the road |
+| H / M | horn, or "ho ho ho" / sound on or off |
+| R | back to the nearest road |
 | F, F11 or Alt+Enter | full screen on or off |
 | Esc or P | pause menu |
 

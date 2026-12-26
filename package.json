@@ -1,6 +1,6 @@
 {
   "name": "3d-game-santa-car",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Twelve Before Midnight: a small Three.js game about driving a little car through a snowy mountain village at night",
   "private": true,
   "scripts": {

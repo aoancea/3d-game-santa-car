@@ -9,16 +9,16 @@ const KNITS = [[[.62, .05, .04], [.72, .68, .58]], [[.05, .20, .11], [.72, .66, 
 const SKIN = [[.60, .36, .25], [.66, .41, .29], [.54, .31, .21], [.44, .25, .16]], HAIR = [[.05, .028, .015], [.13, .065, .025], [.28, .16, .06], [.018, .014, .012], [.42, .40, .37]];
 
 // ------------------------------------------------------------ modelling helpers: closed sweeps with averaged normals
-function shell(rows, n) { // rows of (angle) => [x, y, z]; angle 0 faces +z
+export function shell(rows, n) { // rows of (angle) => [x, y, z]; angle 0 faces +z
   const p = [], idx = [], m = rows.length; rows.forEach(f => { for (let i = 0; i < n; i++) p.push(...f(i / n * Math.PI * 2)); }); for (let j = 0; j < m - 1; j++) for (let i = 0; i < n; i++) { const a = j * n + i, b = j * n + (i + 1) % n; idx.push(a, b, a + n, b, b + n, a + n); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
-function limb(pts, rad, n = 10, seg = 12) { // tapered tube with rounded ends
+export function limb(pts, rad, n = 10, seg = 12) { // tapered tube with rounded ends
   const c = new THREE.CatmullRomCurve3(pts.map(p => V3(...p))), fr = c.computeFrenetFrames(seg, false), rows = []; const R = t => { const k = t * (rad.length - 1), i = Math.min(rad.length - 2, k | 0); return lerp(rad[i], rad[i + 1], k - i); };
   const ring = (P, B, C, r) => a => [P.x + (B.x * Math.sin(a) + C.x * Math.cos(a)) * r, P.y + (B.y * Math.sin(a) + C.y * Math.cos(a)) * r, P.z + (B.z * Math.sin(a) + C.z * Math.cos(a)) * r];
   for (let i = 0; i <= seg; i++) { const P = c.getPoint(i / seg), k = i === 0 || i === seg ? .55 : 1; rows.push(ring(P, fr.binormals[i], fr.normals[i], R(i / seg) * k)); } return shell(rows, n);
 }
-const ball = new THREE.SphereGeometry(1, 14, 9), puffy = new THREE.SphereGeometry(1, 7, 5);
+export const ball = new THREE.SphereGeometry(1, 14, 9), puffy = new THREE.SphereGeometry(1, 7, 5);
 
 /** One singer. Local space: feet at the origin, facing +z, about 1.72 m tall before scaling. put(kind, pivot, fn) tags what fn adds. */
 function person(g, put, R, o) {

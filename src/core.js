@@ -46,7 +46,7 @@ export const G = {
   uFogDen: { value: 0.00105 },
   uNoise: { value: null },
   uSnowAmt: { value: 1 },
-  uCarPos: { value: new THREE.Vector3() }, uCarRot: { value: new THREE.Vector2(0, 1) },
+  uCarPos: { value: new THREE.Vector3() }, uCarRot: { value: new THREE.Vector2(0, 1) }, uCarSh: { value: new THREE.Vector3(1, 1, 0) }, // contact shadow: car or sleigh floor, wheels, feet
 };
 
 export const GLSL_COMMON = /* glsl */`

@@ -70,7 +70,7 @@ export function buildHouse(B, h, idx) {
   const fh = inn ? 3.0 : 2.65, base = h.floors === 1 ? (barn ? .9 : 1.1) : fh, H = h.floors * fh + (barn ? 1.9 : h.floors === 1 ? .5 : .35), pitch = inn ? .62 : R.range(.44, .56), over = inn ? 1.0 : R.range(1.15, 1.5), overE = inn ? .8 : R.range(.95, 1.25);
   const ridge = H + Math.tan(pitch) * W / 2, sideWood = h.wall !== 'plaster' || h.floors < 3, wood = R() < .5 ? 'planksH' : 'planksD', shut = SHUT[(h.seed * 3) % SHUT.length], tint = h.tint || [1, .95, .88];
   const lower = barn || hut ? 'stone' : h.wall === 'wood' ? 'stone' : h.wall, plTop = inn ? H : h.floors === 3 && h.wall === 'plaster' ? fh * 2 : base;
-  h.H = H; h.ridge = ridge; B.occ.push({ x: h.x, z: h.z, w: W, d: D, rot: h.rot + (h.side ? -Math.PI / 2 : 0), top: h.y + H + .3 });
+  h.H = H; h.ridge = ridge; B.occ.push({ x: h.x, z: h.z, w: W, d: D, rot: h.rot + (h.side ? -Math.PI / 2 : 0), top: h.y + H + .3, ridge: h.y + ridge, tan: Math.tan(pitch) }); const occ = B.occ[B.occ.length - 1];
 
   // --- masonry
   let g = B.g(lower); if (lower === 'plaster') g.col = tint; g.box(0, (plTop - 2.6) / 2, 0, W + .12, plTop + 2.6, D + .12, { grain: 'x', skip: 'td' });
@@ -165,7 +165,7 @@ export function buildHouse(B, h, idx) {
 
   // --- chimney
   const chims = inn ? [-.32, .3] : [R.pick([-1, 1]) * R.range(.12, .28)];
-  for (const k of chims) { const cx = W * (inn ? .16 : k), cz = inn ? D * k : R.range(-.28, .1) * D, top = ridge + .95; g = B.g(R() < .5 && !inn ? 'stone' : 'plaster'); g.col = [.86, .80, .74]; g.box(cx, (H + top) / 2, cz, .78, top - H, .78); g = B.g('stone'); g.box(cx, top + .04, cz, .96, .12, .96); g.box(cx, top + .3, cz, .5, .34, .5); g.box(cx, top + .5, cz, 1.0, .07, 1.0); pillow(B.g('snow'), cx, top + .53, cz, 1.08, 1.08, .30, { nx: 7, nz: 7, seed: h.seed }); if (!barn && R() < .85) B.smoke.push(B.world(cx, top + .5, cz)); }
+  for (const k of chims) { const cx = W * (inn ? .16 : k), cz = inn ? D * k : R.range(-.28, .1) * D, top = ridge + .95; g = B.g(R() < .5 && !inn ? 'stone' : 'plaster'); g.col = [.86, .80, .74]; g.box(cx, (H + top) / 2, cz, .78, top - H, .78); g = B.g('stone'); g.box(cx, top + .04, cz, .96, .12, .96); g.box(cx, top + .3, cz, .5, .34, .5); g.box(cx, top + .5, cz, 1.0, .07, 1.0); pillow(B.g('snow'), cx, top + .53, cz, 1.08, 1.08, .30, { nx: 7, nz: 7, seed: h.seed }); if (!h.chim) h.chim = occ.chim = B.world(cx, top + .55, cz); if (!barn && R() < .85) B.smoke.push(B.world(cx, top + .5, cz)); }
 
   // --- firewood stack under the eave
   if (!inn && R() < .75) { const wl = h.side ? 'left' : R.pick(['right', 'left']), m = wallM[wl], L = Math.min(3.8, wLen[wl] * .4), s0 = -wLen[wl] / 2 + .5; for (let r = 0; r < 8; r++) for (let x = 0; x < L; x += .19) { const rr = R.range(.075, .10), cx = s0 + x + (r % 2) * .095, cy = .08 + r * .165; const q = B.g('bark', m); q.col = [.8, .7, .62]; const cg = new THREE.CylinderGeometry(rr, rr, .5, 6, 1, true); cg.rotateX(Math.PI / 2); q.add(cg, MT(cx, cy, .36)); const e = B.g('paint', m); const v = R.range(.7, 1.1); e.col = [.46 * v, .31 * v, .17 * v]; const c2 = new THREE.CircleGeometry(rr, 6); e.add(c2, MT(cx, cy, .61)); } pillow(B.g('snow', m), s0 + L / 2, 1.36, .38, L + .3, .62, .24, { nx: 12, nz: 4, seed: h.seed }); }
@@ -191,7 +191,7 @@ export function streetLamp(B, l) {
 
 export function buildChurch(B, C) {
   const rot = .55; const M = MT(C.x, C.y, C.z, rot); B.at(M); const tint = [1, .95, .87]; const W = 9, D = 17, H = 6.2, pitch = .92, ridge = H + Math.tan(pitch) * W / 2;
-  B.occ.push({ x: C.x, z: C.z, w: W, d: D, rot, top: C.y + H }); let g = B.g('plaster'); g.col = tint; g.box(0, (H - 3) / 2, 0, W, H + 3, D, { grain: 'x', skip: 'td' }); g.tri([-W / 2, H, D / 2], [W / 2, H, D / 2], [0, ridge, D / 2], [[0, 0], [W, 0], [W / 2, 6]]); g.tri([W / 2, H, -D / 2], [-W / 2, H, -D / 2], [0, ridge, -D / 2], [[0, 0], [W, 0], [W / 2, 6]]);
+  B.occ.push({ x: C.x, z: C.z, w: W, d: D, rot, top: C.y + H, ridge: C.y + ridge, tan: Math.tan(pitch) }); let g = B.g('plaster'); g.col = tint; g.box(0, (H - 3) / 2, 0, W, H + 3, D, { grain: 'x', skip: 'td' }); g.tri([-W / 2, H, D / 2], [W / 2, H, D / 2], [0, ridge, D / 2], [[0, 0], [W, 0], [W / 2, 6]]); g.tri([W / 2, H, -D / 2], [-W / 2, H, -D / 2], [0, ridge, -D / 2], [[0, 0], [W, 0], [W / 2, 6]]);
   g = B.g('stone'); g.box(0, -1, 0, W + .3, 3.4, D + .3, { grain: 'x', skip: 'd' }); for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const z = -D / 2 + 2.2 + i * 4.2; g.box(s * (W / 2 + .35), 1.6, z, .7, 5.6, .8, { grain: 'y' }); const m = TR(s * (W / 2 + .35), 4.5, z, 0, 0, -s * .6); pillow(B.g('snow', m), 0, 0, 0, 1.0, .95, .22, { nx: 5, nz: 5, seed: i }); }
   const ex = W / 2 + .45, ey = H - Math.tan(pitch) * .45; g = B.g('planksD'); g.col = [.6, .52, .46]; const LL = Math.hypot(ex, ridge - ey); for (const s of [-1, 1]) { const m = new THREE.Matrix4().makeRotationZ(-s * pitch); B.g('planksD', MT(s * ex / 2, (ridge + ey) / 2 + .06, 0).multiply(m)).box(0, 0, 0, LL + .1, .14, D + .9); } roofSnow(B.g('snow'), ex, ey + .2, ridge + .22, -D / 2 - .5, D / 2 + .5, .36, 91);
   // tall windows

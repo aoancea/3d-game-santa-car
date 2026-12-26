@@ -100,7 +100,7 @@ export function snowMaterial(T, { deck = false, far = false } = {}) {
       if (far) sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aF; varying float vF;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvF = aF;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
         uniform sampler2D tSnowN, tRoadD, tRoadN, tRockD, tRockN, uTrk; uniform vec3 uCar;
-        float snowSpec, gSpark, gRoad, gWetRough; vec3 gN; ${far ? 'varying float vF;' : 'uniform vec2 uCarRot;'}`)
+        float snowSpec, gSpark, gRoad, gWetRough; vec3 gN; ${far ? 'varying float vF;' : 'uniform vec2 uCarRot; uniform vec3 uCarSh;'}`)
         .replace('#include <map_fragment>', `
         vec2 auv = areaUv(vWp.xz); float vd = length(vWp - cameraPosition);
         vec4 nz = texture2D(uNoise, vWp.xz * .021), nz2 = texture2D(uNoise, vWp.xz * .17 + .31);
@@ -153,8 +153,8 @@ export function snowMaterial(T, { deck = false, far = false } = {}) {
           alb *= 1. - tk.r * tw * mix(.30, .22, gRoad); ao *= 1. - tk.r * tw * .25; rough = mix(rough, .5, tk.r * tw * .6); gSpark *= 1. - tk.r * tw;
         }
         { vec2 rc = vWp.xz - uCar.xz; if (dot(rc, rc) < 9.) { // the car sits in the snow: dark under the floor, darker at each tyre
-          vec2 l = vec2(rc.x * uCarRot.y - rc.y * uCarRot.x, rc.x * uCarRot.x + rc.y * uCarRot.y); float under = smoothstep(.34, -.42, max(abs(l.x) - .62, abs(l.y) - 1.38));
-          vec2 w = vec2(abs(l.x) - .60, l.y > 0. ? l.y - 1. : l.y + .98) * vec2(6.4, 3.7); float cs = 1. - (1. - .74 * under) * (1. - .80 * exp(-dot(w, w))); ao *= 1. - cs * .9; alb *= 1. - .78 * cs; gSpark *= 1. - cs; } }
+          vec2 l = vec2(rc.x * uCarRot.y - rc.y * uCarRot.x, rc.x * uCarRot.x + rc.y * uCarRot.y); float under = smoothstep(.34, -.42, max(abs(l.x) - .62, abs(l.y) - 1.38)) * uCarSh.x;
+          vec2 w = vec2(abs(l.x) - .60, l.y > 0. ? l.y - 1. : l.y + .98) * vec2(6.4, 3.7); float cs = 1. - (1. - .74 * under) * (1. - .80 * exp(-dot(w, w)) * uCarSh.y); cs = max(cs, uCarSh.z * exp(-dot(rc, rc) * 11.)); ao *= 1. - cs * .9; alb *= 1. - .78 * cs; gSpark *= 1. - cs; } }
         dn *= mix(.35, 1., fd);
         Nw = normalize(Nw + vec3(dn.x, 0., -dn.y) * .8);`}
         gN = Nw; diffuseColor.rgb = alb;`)
